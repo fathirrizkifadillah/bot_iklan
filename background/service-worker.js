@@ -117,8 +117,13 @@ importScripts("/shared/constants.js", "/shared/ad-logic.js");
     return statQueue;
   }
 
-  chrome.runtime.onInstalled.addListener(() => {
+  chrome.runtime.onInstalled.addListener((details) => {
     ensureDefaults();
+    if (details && details.reason === "install") {
+      chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") }, () => {
+        void chrome.runtime.lastError;
+      });
+    }
   });
 
   chrome.runtime.onStartup.addListener(() => {

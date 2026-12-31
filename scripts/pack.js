@@ -16,7 +16,8 @@ const includeEntries = [
   "content",
   "icons",
   "popup",
-  "shared"
+  "shared",
+  "welcome"
 ];
 
 fs.rmSync(stageDir, { recursive: true, force: true });

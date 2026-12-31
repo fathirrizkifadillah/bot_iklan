@@ -15,6 +15,13 @@ if (manifest.manifest_version !== 3) {
 const referencedFiles = new Set([
   manifest.background.service_worker,
   manifest.action.default_popup,
+  "welcome/welcome.html",
+  "welcome/welcome.css",
+  "welcome/welcome.js",
+  "docs/index.html",
+  "docs/style.css",
+  "docs/app.js",
+  "docs/popup-preview.png",
   ...Object.values(manifest.icons || {}),
   ...Object.values(manifest.action?.default_icon || {}),
   ...(manifest.content_scripts || []).flatMap((entry) => entry.js || [])
@@ -23,7 +30,7 @@ const referencedFiles = new Set([
 for (const relPath of referencedFiles) {
   const fullPath = path.join(root, relPath);
   if (!fs.existsSync(fullPath)) {
-    throw new Error(`Missing file referenced in manifest.json: ${relPath}`);
+    throw new Error(`Missing required project file: ${relPath}`);
   }
 }
 
@@ -33,6 +40,8 @@ const jsFiles = [
   "content/content.js",
   "background/service-worker.js",
   "popup/popup.js",
+  "welcome/welcome.js",
+  "docs/app.js",
   "scripts/verify.js",
   "scripts/pack.js",
   "tests/ad-logic.test.js"

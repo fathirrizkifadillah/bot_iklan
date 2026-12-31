@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Senyap — ekstensi gratis untuk Chrome, Edge, dan Brave yang otomatis membisukan, mempercepat, dan melewati iklan di YouTube serta YouTube Music."
+    />
+    <!-- Opsional: isi "username/nama-repo" hanya jika memakai domain kustom selain github.io -->
+    <meta name="senyap-repo" content="" />
+    <title>Senyap — Penjaga Tidur untuk YouTube</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%2313161A'/%3E%3Cpath d='M5.5 14.5V9.5M9.5 17V7M13.5 13.5V10.5' stroke='%23ECEFF4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16.5 8.5L19.5 12L16.5 15.5' stroke='%234E9F76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top" aria-label="Senyap beranda">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M5.5 14.5V9.5M9.5 17V7M13.5 13.5V10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M16.5 8.5L19.5 12L16.5 15.5" stroke="#4E9F76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand-name">Senyap</span>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Tautan utama">
+          <a href="#cara-pasang" class="nav-link">Cara pasang</a>
+          <a href="#faq" class="nav-link">Tanya jawab</a>
+          <a href="https://github.com" class="nav-link" id="repo-link" target="_blank" rel="noopener noreferrer">
+            Kode sumber
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1>Tidur tenang ditemani YouTube, tanpa kaget suara iklan.</h1>
+            <p class="hero-lead">
+              Ekstensi gratis untuk Chrome, Edge, dan Brave di laptop maupun PC. Begitu iklan masuk di
+              YouTube atau YouTube Music, Senyap langsung membisukan suara, mempercepat iklan, dan
+              menekan tombol Lewati otomatis.
+            </p>
+
+            <div class="hero-cta">
+              <a class="btn-download" id="btn-download" href="#cara-pasang">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 3.5V12.5M10 12.5L6.5 9M10 12.5L13.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4 15.5H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <span id="btn-download-label">Download Senyap (ZIP)</span>
+              </a>
+              <a class="btn-guide" href="#cara-pasang">Lihat panduan pasang</a>
+            </div>
+
+            <p class="hero-meta" id="release-meta">
+              Versi 1.1.0, gratis tanpa daftar. Berjalan lokal di browser tanpa pelacak.
+            </p>
+
+            <dl class="quiet-facts">
+              <div>
+                <dt>Auto-mute seketika</dt>
+                <dd>Suara iklan langsung dibisukan termasuk jeda iklan 2–3 kali berturut-turut, lalu kembali ke volume semula.</dd>
+              </div>
+              <div>
+                <dt>Bahasa Indonesia & Inggris</dt>
+                <dd>Mengenali tombol Lewati, Lewati iklan, Lewati survei, Skip Ad, hingga iklan panjang.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <figure class="hero-preview">
+            <div class="preview-frame">
+              <div class="preview-bar" aria-hidden="true">
+                <span class="preview-url">youtube.com</span>
+                <span class="preview-badge">MUTE</span>
+              </div>
+              <img
+                src="popup-preview.png"
+                alt="Tampilan popup ekstensi Senyap dengan kontrol Auto-skip, Auto-mute, dan Percepat iklan 16x"
+                width="336"
+                height="488"
+                loading="eager"
+              />
+            </div>
+            <figcaption>Tampilan asli popup Senyap di pojok kanan atas browser.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="steps-section" id="cara-pasang" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 id="steps-title">Cara pasang dalam 1 menit</h2>
+              <p class="section-desc">
+                Tidak perlu paham coding. Cukup ikuti tiga langkah berikut sekali saja.
+              </p>
+            </div>
+
+            <div class="browser-switch" role="tablist" aria-label="Pilih browser kamu">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="browser-tab is-active"
+                data-browser="chrome"
+                data-url="chrome://extensions"
+              >
+                Chrome
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="browser-tab"
+                data-browser="edge"
+                data-url="edge://extensions"
+              >
+                Edge
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="browser-tab"
+                data-browser="brave"
+                data-url="brave://extensions"
+              >
+                Brave
+              </button>
+            </div>
+          </div>
+
+          <ol class="step-list">
+            <li class="step-row">
+              <div class="step-text">
+                <span class="step-num" aria-hidden="true">1</span>
+                <h3>Unduh lalu ekstrak file ZIP ke folder tetap</h3>
+                <p>
+                  Tekan tombol <strong>Download Senyap</strong> di atas. Setelah selesai, klik kanan file
+                  <code id="zip-filename">senyap-v1.1.0.zip</code> lalu pilih <strong>Extract All</strong>
+                  (Ekstrak Semua).
+                </p>
+                <p class="step-note">
+                  Simpan folder hasil ekstrak di tempat permanen seperti <strong>Documents</strong> dan
+                  jangan dihapus agar browser tetap bisa menjalankannya.
+                </p>
+              </div>
+
+              <div class="step-diagram" aria-hidden="true">
+                <svg viewBox="0 0 360 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0.5" y="0.5" width="359" height="169" rx="11.5" fill="#191D23" stroke="rgba(255,255,255,0.09)" />
+                  <!-- Zip file card -->
+                  <rect x="20" y="34" width="128" height="102" rx="8" fill="#13161A" stroke="rgba(255,255,255,0.08)" />
+                  <rect x="64" y="54" width="40" height="32" rx="5" fill="#232933" stroke="rgba(255,255,255,0.14)" />
+                  <text x="84" y="74" text-anchor="middle" fill="#98A2B0" font-size="10" font-weight="600" font-family="Cascadia Mono, Consolas, monospace">ZIP</text>
+                  <text id="diagram-zip-text" x="84" y="106" text-anchor="middle" fill="#ECEFF4" font-size="10.5" font-family="Segoe UI, sans-serif">senyap-v1.1.0.zip</text>
+                  <text x="84" y="122" text-anchor="middle" fill="#6E7887" font-size="9.5" font-family="Segoe UI, sans-serif">Klik kanan, Extract All</text>
+
+                  <!-- Clean arrow -->
+                  <path d="M160 85H194M194 85L187 79M194 85L187 91" stroke="#4E9F76" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <!-- Extracted folder card -->
+                  <rect x="206" y="34" width="134" height="102" rx="8" fill="#13161A" stroke="#4E9F76" stroke-opacity="0.55" />
+                  <path d="M222 54C222 51.8 223.8 50 226 50H243L248 56H272C274.2 56 276 57.8 276 60V82C276 84.2 274.2 86 272 86H226C223.8 86 222 84.2 222 82V54Z" fill="rgba(78,159,118,0.18)" stroke="#4E9F76" stroke-width="1.4" />
+                  <text x="222" y="105" fill="#ECEFF4" font-size="11" font-weight="600" font-family="Segoe UI, sans-serif">Documents / senyap</text>
+                  <text x="222" y="121" fill="#98A2B0" font-size="9.5" font-family="Cascadia Mono, Consolas, monospace">manifest.json</text>
+                </svg>
+              </div>
+            </li>
+
+            <li class="step-row">
+              <div class="step-text">
+                <span class="step-num" aria-hidden="true">2</span>
+                <h3>Buka halaman ekstensi lalu nyalakan Developer mode</h3>
+                <p>
+                  Salin alamat di bawah, tempel ke kolom alamat browser kamu lalu tekan
+                  <strong>Enter</strong>. Setelah halaman terbuka, aktifkan tombol
+                  <strong>Developer mode</strong> di pojok kanan atas.
+                </p>
+
+                <div class="copy-box">
+                  <code class="copy-url" id="extensions-url">chrome://extensions</code>
+                  <button type="button" class="btn-copy" id="btn-copy-url">Salin alamat</button>
+                </div>
+                <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
+              </div>
+
+              <div class="step-diagram" aria-hidden="true">
+                <svg viewBox="0 0 360 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0.5" y="0.5" width="359" height="169" rx="11.5" fill="#191D23" stroke="rgba(255,255,255,0.09)" />
+                  <!-- Browser address bar -->
+                  <rect x="1" y="1" width="358" height="38" rx="11" fill="#1F242C" />
+                  <rect x="1" y="28" width="358" height="11" fill="#1F242C" />
+                  <line x1="1" y1="39" x2="359" y2="39" stroke="rgba(255,255,255,0.08)" />
+                  <rect x="18" y="9" width="234" height="22" rx="11" fill="#13161A" stroke="rgba(255,255,255,0.12)" />
+                  <text id="diagram-url-text" x="32" y="24" fill="#ECEFF4" font-size="10.5" font-family="Cascadia Mono, Consolas, monospace">chrome://extensions</text>
+
+                  <!-- Extensions top header -->
+                  <text x="20" y="70" fill="#ECEFF4" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">Extensions</text>
+
+                  <!-- Highlighted Developer mode toggle -->
+                  <rect x="200" y="49" width="144" height="34" rx="8" fill="rgba(78,159,118,0.14)" stroke="#4E9F76" />
+                  <text x="212" y="70" fill="#ECEFF4" font-size="10.5" font-weight="500" font-family="Segoe UI, sans-serif">Developer mode</text>
+                  <rect x="303" y="58" width="30" height="16" rx="8" fill="#4E9F76" />
+                  <circle cx="325" cy="66" r="6" fill="#FFFFFF" />
+
+                  <!-- Subtle placeholder toolbar below -->
+                  <rect x="20" y="98" width="94" height="28" rx="6" fill="#13161A" stroke="rgba(255,255,255,0.08)" />
+                  <text x="67" y="116" text-anchor="middle" fill="#98A2B0" font-size="10" font-family="Segoe UI, sans-serif">Load unpacked</text>
+                  <rect x="122" y="98" width="94" height="28" rx="6" fill="#13161A" stroke="rgba(255,255,255,0.06)" />
+                  <text x="169" y="116" text-anchor="middle" fill="#6E7887" font-size="10" font-family="Segoe UI, sans-serif">Pack extension</text>
+                  <text x="20" y="148" fill="#6E7887" font-size="9.5" font-family="Segoe UI, sans-serif">Geser Developer mode ke kanan sampai tombol Load unpacked muncul.</text>
+                </svg>
+              </div>
+            </li>
+
+            <li class="step-row">
+              <div class="step-text">
+                <span class="step-num" aria-hidden="true">3</span>
+                <h3>Klik Load unpacked lalu pilih folder Senyap</h3>
+                <p>
+                  Tekan tombol <strong>Load unpacked</strong> (Muat yang belum dibuka) di kiri atas, lalu
+                  pilih folder hasil ekstrak dari Langkah 1.
+                </p>
+                <p class="step-note">
+                  Begitu berhasil, halaman sambutan Senyap langsung terbuka otomatis. Kamu bisa langsung
+                  membuka YouTube atau menekan <strong>F5</strong> di tab YouTube yang sudah terbuka.
+                </p>
+              </div>
+
+              <div class="step-diagram" aria-hidden="true">
+                <svg viewBox="0 0 360 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0.5" y="0.5" width="359" height="169" rx="11.5" fill="#191D23" stroke="rgba(255,255,255,0.09)" />
+                  <!-- Load unpacked button highlighted -->
+                  <rect x="20" y="18" width="114" height="30" rx="7" fill="rgba(78,159,118,0.18)" stroke="#4E9F76" />
+                  <text x="77" y="37" text-anchor="middle" fill="#ECEFF4" font-size="11" font-weight="600" font-family="Segoe UI, sans-serif">Load unpacked</text>
+
+                  <!-- Senyap extension card -->
+                  <rect x="20" y="64" width="320" height="86" rx="9" fill="#13161A" stroke="rgba(255,255,255,0.1)" />
+                  <rect x="34" y="79" width="34" height="34" rx="8" fill="#191D23" stroke="rgba(255,255,255,0.1)" />
+                  <path d="M44 100V92M50 103V89M56 98.5V93.5" stroke="#ECEFF4" stroke-width="2" stroke-linecap="round" />
+                  <path d="M60 91.5L63.5 96L60 100.5" stroke="#4E9F76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <text x="80" y="94" fill="#ECEFF4" font-size="12" font-weight="600" font-family="Segoe UI, sans-serif">Senyap — YouTube Ad Skipper</text>
+                  <text x="80" y="110" fill="#98A2B0" font-size="10" font-family="Segoe UI, sans-serif">Otomatis bisukan, percepat, dan lewati iklan YouTube.</text>
+
+                  <!-- Active switch bottom right -->
+                  <text x="80" y="134" fill="#4E9F76" font-size="10" font-weight="500" font-family="Segoe UI, sans-serif">Terpasang dan aktif</text>
+                  <rect x="292" y="122" width="32" height="16" rx="8" fill="#4E9F76" />
+                  <circle cx="316" cy="130" r="6" fill="#FFFFFF" />
+                </svg>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="faq-section" id="faq" aria-labelledby="faq-title">
+        <div class="container">
+          <div class="faq-inner">
+            <h2 id="faq-title">Pertanyaan yang sering ditanyakan</h2>
+
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Kenapa harus menyalakan Developer mode? Apakah aman?</summary>
+              <p>
+                Chrome mewajibkan <strong>Developer mode</strong> hanya untuk memasang ekstensi gratis di luar
+                Chrome Web Store. Seluruh kode Senyap terbuka di GitHub sehingga siapa saja bisa memeriksanya.
+                Senyap hanya memakai izin minimal (<code>storage</code> dan <code>activeTab</code>) dan tidak
+                mengirim data ke server mana pun.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Apakah folder hasil ekstrak boleh dihapus setelah selesai pasang?</summary>
+              <p>
+                Jangan dihapus. Chrome membaca file ekstensi langsung dari folder tersebut setiap kali browser
+                dibuka. Supaya aman tidak terhapus tidak sengaja, simpan foldernya di dalam folder
+                <strong>Documents</strong>.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Sudah terpasang, tapi tab YouTube yang sudah kebuka belum jalan?</summary>
+              <p>
+                Tab YouTube yang dibuka <em>sebelum</em> Senyap dipasang perlu dimuat ulang sekali. Tekan
+                <strong>F5</strong> di tab YouTube tersebut, atau klik ikon Senyap di kanan atas lalu tekan
+                tombol <strong>Refresh</strong>.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Kenapa di beberapa sesi tombol Lewati tidak langsung kepencet di detik ke-5?</summary>
+              <p>
+                Pada sebagian eksperimen YouTube, tombol <em>Lewati</em> memeriksa klik fisik mouse
+                (<code>event.isTrusted</code>) dan bisa mengabaikan klik otomatis dari ekstensi. Ketika itu
+                terjadi, Senyap tetap melindungi telinga kamu dengan membisukan suara iklan, mempercepatnya
+                hingga 16x, dan melompati sisa durasi iklan yang sudah ter-buffer.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Apakah Senyap bisa dipakai di HP?</summary>
+              <p>
+                Saat ini Senyap dibuat untuk browser desktop (Windows, macOS, dan Linux) di Google Chrome,
+                Microsoft Edge, Brave, dan browser berbasis Chromium lainnya.
+              </p>
+            </details>
+          </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Senyap — ekstensi sumber terbuka berlisensi MIT. Tanpa iklan, tanpa akun, tanpa pelacak.</p>
+        <a href="https://github.com" id="footer-repo-link" target="_blank" rel="noopener noreferrer">
+          Lihat repositori di GitHub
+        </a>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
