@@ -177,9 +177,7 @@
       ? player.querySelector(".ytp-ad-simple-ad-badge, .ytp-ad-badge, .ytp-ad-text")
       : null;
     const advertiserEl = player
-      ? player.querySelector(
-          ".ytp-ad-visit-advertiser-button, .ytp-ad-action-interstitial-headline, .ytp-ad-player-overlay-flyout-cta"
-        )
+      ? player.querySelector(".ytp-ad-visit-advertiser-button, .ytp-ad-action-interstitial-headline")
       : null;
     const kind = player?.querySelector(".ytp-ad-survey, .ytp-ad-survey-player-overlay")
       ? "survey"
@@ -400,13 +398,17 @@
   function recordSkipStatOnce(adSignature) {
     const now = Date.now();
     const sig = adSignature || String(Math.floor(now / 2000));
-    if (sig !== lastSkippedSig) {
-      lastSkippedSig = sig;
-      sendMessageSafe({
-        type: C.MESSAGE_TYPES.RECORD_STAT,
-        kind: "skip"
-      });
+    if (sig === lastSkippedSig || L.isSignatureRefinement(lastSkippedSig, sig)) {
+      if (lastSkippedSig && sig !== lastSkippedSig) {
+        lastSkippedSig = L.mergeRefinedSignature(lastSkippedSig, sig);
+      }
+      return;
     }
+    lastSkippedSig = sig;
+    sendMessageSafe({
+      type: C.MESSAGE_TYPES.RECORD_STAT,
+      kind: "skip"
+    });
   }
 
   function tryClickSkip(player, adSignature) {
@@ -598,16 +600,25 @@
 
       if (adPresent) {
         clearPendingUnmute();
-        const adSig = getAdSignature(player, video);
-        if (adSig && adSig !== lastAdSig) {
-          lastAdSig = adSig;
-          resetAdUnitTracking();
+        const rawAdSig = getAdSignature(player, video);
+        if (rawAdSig && rawAdSig !== lastAdSig) {
+          if (lastAdSig && L.isSignatureRefinement(lastAdSig, rawAdSig)) {
+            const merged = L.mergeRefinedSignature(lastAdSig, rawAdSig);
+            if (lastSkippedSig === lastAdSig) lastSkippedSig = merged;
+            if (lastSeekSig === lastAdSig) lastSeekSig = merged;
+            if (lastDebugClickSig === lastAdSig) lastDebugClickSig = merged;
+            lastAdSig = merged;
+          } else {
+            lastAdSig = rawAdSig;
+            resetAdUnitTracking();
+          }
         }
+        const activeSig = lastAdSig || rawAdSig;
         updateAdaptiveRate(video);
-        applyMitigation(true, player, video, adSig);
-        const clicked = tryClickSkip(player, adSig);
+        applyMitigation(true, player, video, activeSig);
+        const clicked = tryClickSkip(player, activeSig);
         if (!clicked) {
-          trySafeBufferedSeek(player, video, adSig);
+          trySafeBufferedSeek(player, video, activeSig);
         }
         return;
       }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Senyap — YouTube Ad Skipper",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Otomatis bisukan, percepat, dan lewati iklan di YouTube serta YouTube Music (mendukung tombol Lewati & Skip).",
   "permissions": [
     "storage",

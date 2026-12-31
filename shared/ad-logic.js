@@ -279,8 +279,37 @@
     const prevParts = prevSig.split("|");
     const nextParts = nextSig.split("|");
     if (prevParts.length !== 5 || nextParts.length !== 5) return false;
-    // Same ad kind transitioning from unloaded metadata (duration=0) to loaded metadata.
-    return prevParts[0] === nextParts[0] && prevParts[3] === "0" && nextParts[3] !== "0";
+
+    const [pKind, pPod, pAdv, pDur, pSrc] = prevParts;
+    const [nKind, nPod, nAdv, nDur, nSrc] = nextParts;
+
+    if (pKind !== nKind) return false;
+    if (pPod && nPod && pPod !== nPod) return false;
+    if (pAdv && nAdv && pAdv !== nAdv) return false;
+    if (pDur !== "0" && nDur !== "0" && Math.abs(Number(pDur) - Number(nDur)) > 1) {
+      return false;
+    }
+    if (pDur !== "0" && nDur !== "0" && pSrc && nSrc && pSrc !== nSrc) {
+      return false;
+    }
+
+    // Same ad unit hydrating metadata/overlays or briefly unmounting overlay text.
+    return true;
+  }
+
+  function mergeRefinedSignature(prevSig, nextSig) {
+    if (!prevSig) return nextSig || "";
+    if (!nextSig) return prevSig;
+    const p = prevSig.split("|");
+    const n = nextSig.split("|");
+    if (p.length !== 5 || n.length !== 5) return nextSig;
+    return [
+      n[0] || p[0],
+      n[1] || p[1],
+      n[2] || p[2],
+      n[3] !== "0" ? n[3] : p[3],
+      n[4] || p[4]
+    ].join("|");
   }
 
   function sanitizeNormalRate(rate, fallback = 1) {
@@ -345,8 +374,10 @@
           result.newAdUnit = true;
         } else if (adSignature && adSignature !== lastAdSignature) {
           const refinement = isSignatureRefinement(lastAdSignature, adSignature);
-          lastAdSignature = adSignature;
-          if (!refinement) {
+          if (refinement) {
+            lastAdSignature = mergeRefinedSignature(lastAdSignature, adSignature);
+          } else {
+            lastAdSignature = adSignature;
             result.newAdUnit = true;
           }
         }
@@ -402,6 +433,8 @@
     parseDurationLabelToSeconds,
     extractAdPodLabel,
     buildStableAdSignature,
+    isSignatureRefinement,
+    mergeRefinedSignature,
     computeAdSeekTarget,
     createAdSessionController
   };

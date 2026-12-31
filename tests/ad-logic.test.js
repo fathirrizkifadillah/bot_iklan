@@ -416,3 +416,70 @@ test("ad session controller respects manual mute and immediate pause toggle", ()
   assert.equal(pausedMidAd.setMuted, false);
   assert.equal(pausedMidAd.setPlaybackRate, 1);
 });
+
+test("ad session controller does not double-count live YouTube overlay hydration or clearing on the same ad", () => {
+  const ctrl = L.createAdSessionController();
+  const mseBlob = "blob:https://www.youtube.com/1111-2222";
+
+  // 1. Ad enters before metadata/overlay loads
+  const s1 = ctrl.step({
+    isAdPresent: true,
+    mediaMuted: false,
+    mediaPlaybackRate: 1,
+    settings: C.DEFAULT_SETTINGS,
+    adSignature: L.buildStableAdSignature({ kind: "video", duration: 0, srcHint: "" })
+  });
+  assert.equal(s1.newAdUnit, true);
+
+  // 2. Video metadata loads (15s) before advertiser overlay mounts
+  const s2 = ctrl.step({
+    isAdPresent: true,
+    mediaMuted: true,
+    mediaPlaybackRate: 16,
+    settings: C.DEFAULT_SETTINGS,
+    adSignature: L.buildStableAdSignature({ kind: "video", duration: 15.02, srcHint: mseBlob })
+  });
+  assert.equal(s2.newAdUnit, false);
+
+  // 3. Advertiser overlay and pod badge hydrate on the SAME 15s ad
+  const s3 = ctrl.step({
+    isAdPresent: true,
+    mediaMuted: true,
+    mediaPlaybackRate: 16,
+    settings: C.DEFAULT_SETTINGS,
+    adSignature: L.buildStableAdSignature({
+      kind: "video",
+      podText: "Iklan 1 dari 2",
+      advertiser: "Gudang Garam",
+      duration: 15.02,
+      srcHint: mseBlob
+    })
+  });
+  assert.equal(s3.newAdUnit, false);
+
+  // 4. Overlay clears while Lewati button fades in on the SAME ad
+  const s4 = ctrl.step({
+    isAdPresent: true,
+    mediaMuted: true,
+    mediaPlaybackRate: 16,
+    settings: C.DEFAULT_SETTINGS,
+    adSignature: L.buildStableAdSignature({ kind: "video", duration: 15.02, srcHint: mseBlob })
+  });
+  assert.equal(s4.newAdUnit, false);
+
+  // 5. Genuine second ad (same 15s duration & same MSE blob URL, different pod/advertiser) MUST count!
+  const s5 = ctrl.step({
+    isAdPresent: true,
+    mediaMuted: true,
+    mediaPlaybackRate: 16,
+    settings: C.DEFAULT_SETTINGS,
+    adSignature: L.buildStableAdSignature({
+      kind: "video",
+      podText: "Iklan 2 dari 2",
+      advertiser: "Tokopedia",
+      duration: 15.02,
+      srcHint: mseBlob
+    })
+  });
+  assert.equal(s5.newAdUnit, true);
+});
