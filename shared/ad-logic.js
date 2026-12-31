@@ -223,6 +223,7 @@
     if (!input || typeof input !== "object") return null;
     const {
       isAdInterrupting,
+      hasAdUi = false,
       readyState = 0,
       seeking = false,
       paused = false,
@@ -232,6 +233,8 @@
       bufferedRanges = [],
       adRemainingSeconds = null,
       lastMainDuration = null,
+      adEntryMediaTime = 0,
+      allowDirectEndSeek = false,
       minElapsedSeconds = 5.6
     } = input;
 
@@ -254,12 +257,22 @@
         return null;
       }
     } else if (duration > 300 && lastMainDuration === null) {
-      // Without either an ad countdown or known main video duration, cap seeks at 5 min.
-      return null;
+      // Modern YouTube UI often omits .ytp-ad-duration-remaining on pre-roll ads.
+      // Allow long standalone pre-roll ads only when ad UI is visible and the stream started near 0s.
+      const startedNearZero = Number.isFinite(adEntryMediaTime) && adEntryMediaTime < 15;
+      if (!hasAdUi || !startedNearZero) {
+        return null;
+      }
     }
 
     const nearEndTarget = Math.max(currentTime, duration - 0.2);
     if (isTimeBuffered(bufferedRanges, nearEndTarget)) {
+      return nearEndTarget;
+    }
+
+    // For long standalone ads (> 40s, e.g. 9-minute pre-roll ads), jump straight near the end once
+    // so MSE only fetches the final chunk instead of crawling through dozens of buffered hops.
+    if (allowDirectEndSeek && duration > 40 && nearEndTarget - currentTime >= 10) {
       return nearEndTarget;
     }
 

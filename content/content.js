@@ -8,6 +8,7 @@
 
   const UNMUTE_GRACE_MS = 380;
   const SKIP_COOLDOWN_MS = 350;
+  const CLICK_GRACE_BEFORE_SEEK_MS = 550;
   const SEEK_COOLDOWN_MS = 700;
   const HEARTBEAT_MS = 220;
   const STALL_STEPDOWN_MS = 1200;
@@ -25,8 +26,11 @@
   let isDisposed = false;
 
   let lastSkipAt = 0;
+  let firstSkipClickAt = 0;
   let lastSeekAt = 0;
   let lastSeekSig = "";
+  let directEndSeekTried = false;
+  let adEntryMediaTime = 0;
   let lastClickedBtn = null;
   let lastAdSig = "";
   let lastSkippedSig = "";
@@ -430,6 +434,9 @@
     }
 
     lastSkipAt = now;
+    if (found.btn !== lastClickedBtn || firstSkipClickAt === 0) {
+      firstSkipClickAt = now;
+    }
     lastClickedBtn = found.btn;
     found.btn.click();
 
@@ -466,33 +473,62 @@
     return ranges;
   }
 
+  function hasVisibleAdUi(player) {
+    if (!player) return false;
+    for (const sel of C.AD_OVERLAY_SELECTORS) {
+      const el = player.querySelector(sel);
+      if (el && isElementVisible(el, isYouTubeMusic())) {
+        return true;
+      }
+    }
+    const skipOrBadge = player.querySelector(
+      ".ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-simple-ad-badge, .ytp-ad-badge, .ytp-ad-visit-advertiser-button"
+    );
+    return Boolean(skipOrBadge);
+  }
+
   function trySafeBufferedSeek(player, video, adSignature) {
     if (!settings.enabled || !settings.fastForwardAd || !video) return false;
+
+    const now = Date.now();
+    // Give YouTube a short window after the first skip-button click to honor it before seeking.
+    if (firstSkipClickAt > 0 && now - firstSkipClickAt < CLICK_GRACE_BEFORE_SEEK_MS) {
+      return false;
+    }
 
     const isAdInterrupting = Boolean(
       player &&
         (player.classList.contains("ad-showing") || player.classList.contains("ad-interrupting"))
     );
 
+    const bufferedRanges = getBufferedRanges(video);
     const target = L.computeAdSeekTarget({
       isAdInterrupting,
+      hasAdUi: hasVisibleAdUi(player),
       readyState: video.readyState,
       seeking: video.seeking,
       paused: video.paused,
       ended: video.ended,
       currentTime: video.currentTime,
       duration: video.duration,
-      bufferedRanges: getBufferedRanges(video),
+      bufferedRanges,
       adRemainingSeconds: getAdRemainingSeconds(player),
-      lastMainDuration
+      lastMainDuration,
+      adEntryMediaTime,
+      allowDirectEndSeek: !directEndSeekTried
     });
 
     if (target === null) return false;
 
-    const now = Date.now();
     const sig = adSignature || "__ad__";
     if (sig === lastSeekSig && now - lastSeekAt < SEEK_COOLDOWN_MS) {
       return false;
+    }
+
+    const jumpedOutsideBuffer =
+      bufferedRanges.length === 0 || target > bufferedRanges[bufferedRanges.length - 1].end + 0.1;
+    if (jumpedOutsideBuffer) {
+      directEndSeekTried = true;
     }
 
     lastSeekAt = now;
@@ -502,7 +538,10 @@
       video.currentTime = target;
       lastDebugStatus = "seeked";
       saveLastLog(`Lompat durasi iklan (${target.toFixed(1)}s)`);
-      console.info("[Senyap] buffered seek", { target: target.toFixed(2) });
+      console.info("[Senyap] buffered seek", {
+        target: target.toFixed(2),
+        direct: jumpedOutsideBuffer
+      });
       recordSkipStatOnce(sig);
       return true;
     } catch (_) {
@@ -554,11 +593,14 @@
     }
   }
 
-  function resetAdUnitTracking() {
+  function resetAdUnitTracking(video) {
     lastClickedBtn = null;
     lastSkipAt = 0;
+    firstSkipClickAt = 0;
     lastSeekSig = "";
     lastSeekAt = 0;
+    directEndSeekTried = false;
+    adEntryMediaTime = video && Number.isFinite(video.currentTime) ? video.currentTime : 0;
     activeFastRate = C.AD_FAST_FORWARD_RATES[0];
     stallSince = 0;
     lastProgressTime = -1;
@@ -610,16 +652,14 @@
             lastAdSig = merged;
           } else {
             lastAdSig = rawAdSig;
-            resetAdUnitTracking();
+            resetAdUnitTracking(video);
           }
         }
         const activeSig = lastAdSig || rawAdSig;
         updateAdaptiveRate(video);
         applyMitigation(true, player, video, activeSig);
-        const clicked = tryClickSkip(player, activeSig);
-        if (!clicked) {
-          trySafeBufferedSeek(player, video, activeSig);
-        }
+        tryClickSkip(player, activeSig);
+        trySafeBufferedSeek(player, video, activeSig);
         return;
       }
 

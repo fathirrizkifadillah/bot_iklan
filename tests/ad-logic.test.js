@@ -242,30 +242,81 @@ test("computeAdSeekTarget waits past 5s skip window, supports long ads, and bloc
     14.8
   );
 
-  // Long 10-minute (600s) ad with matching adRemainingSeconds and partial buffer [0..45s] -> safe hop
+  // Long 10-minute (600s) ad with matching adRemainingSeconds and partial buffer [0..45s] -> buffered hop when direct seek disabled
   assert.equal(
     L.computeAdSeekTarget({
       isAdInterrupting: true,
+      hasAdUi: true,
       readyState: 3,
       currentTime: 6.0,
       duration: 600,
       bufferedRanges: [{ start: 0, end: 45 }],
       adRemainingSeconds: 594,
-      lastMainDuration: 1800
+      lastMainDuration: 1800,
+      allowDirectEndSeek: false
     }),
     44.75
   );
 
-  // Long 10-minute ad with NO countdown badge and NO known main duration -> refused safely
+  // Long 9:02 (542s) pre-roll ad on modern YouTube UI (no remaining badge, no lastMainDuration) -> direct jump near end!
   assert.equal(
     L.computeAdSeekTarget({
       isAdInterrupting: true,
+      hasAdUi: true,
+      readyState: 4,
+      currentTime: 6.2,
+      duration: 542,
+      bufferedRanges: [{ start: 0, end: 30 }],
+      adRemainingSeconds: null,
+      lastMainDuration: null,
+      adEntryMediaTime: 0.2,
+      allowDirectEndSeek: true
+    }),
+    541.8
+  );
+
+  // Same 9:02 pre-roll ad after direct seek already tried -> safe buffered hop fallback
+  assert.equal(
+    L.computeAdSeekTarget({
+      isAdInterrupting: true,
+      hasAdUi: true,
+      readyState: 4,
+      currentTime: 6.2,
+      duration: 542,
+      bufferedRanges: [{ start: 0, end: 30 }],
+      adRemainingSeconds: null,
+      lastMainDuration: null,
+      adEntryMediaTime: 0.2,
+      allowDirectEndSeek: false
+    }),
+    29.75
+  );
+
+  // Long 10-minute media with NO ad UI (or mid-stream entry) and NO countdown/main duration -> refused safely
+  assert.equal(
+    L.computeAdSeekTarget({
+      isAdInterrupting: true,
+      hasAdUi: false,
       readyState: 3,
       currentTime: 6.0,
       duration: 600,
       bufferedRanges: [{ start: 0, end: 600 }],
       adRemainingSeconds: null,
       lastMainDuration: null
+    }),
+    null
+  );
+  assert.equal(
+    L.computeAdSeekTarget({
+      isAdInterrupting: true,
+      hasAdUi: true,
+      readyState: 3,
+      currentTime: 220,
+      duration: 600,
+      bufferedRanges: [{ start: 0, end: 600 }],
+      adRemainingSeconds: null,
+      lastMainDuration: null,
+      adEntryMediaTime: 210
     }),
     null
   );
