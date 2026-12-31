@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Senyap</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell" id="app-shell">
+      <section class="view view-main" id="view-main" aria-label="Kontrol utama">
+        <header class="header">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M5.5 14.5V9.5M9.5 17V7M13.5 13.5V10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path d="M16.5 8.5L19.5 12L16.5 15.5" stroke="#4E9F76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="brand-copy">
+              <h1 class="brand-title">Senyap</h1>
+              <p class="status-line" id="status-line">
+                <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+                <span class="status-text" id="status-text">Memeriksa tab aktif...</span>
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked="true"
+            aria-label="Aktifkan atau jeda Senyap"
+            class="switch switch-master"
+            id="toggle-enabled"
+          >
+            <span class="switch-thumb" aria-hidden="true"></span>
+          </button>
+        </header>
+
+        <div class="reload-banner" id="reload-banner" hidden>
+          <span class="reload-copy">Refresh tab YouTube agar Senyap aktif.</span>
+          <button type="button" class="btn-reload" id="btn-reload-tab">Refresh</button>
+        </div>
+
+        <section class="metrics" aria-label="Ringkasan aktivitas">
+          <div class="metric-cell">
+            <span class="metric-label">Dilewati</span>
+            <span class="metric-value" id="stat-skipped">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Dibisukan</span>
+            <span class="metric-value" id="stat-muted">0</span>
+          </div>
+        </section>
+
+        <div class="last-log" id="last-log-row" aria-live="polite">
+          <span class="last-log-label">Terakhir</span>
+          <span class="last-log-value" id="last-log-text">Menunggu iklan</span>
+        </div>
+
+        <section class="controls" id="controls-list" aria-label="Pengaturan otomatis">
+          <div class="control-row">
+            <div class="control-text">
+              <label class="control-title" for="toggle-auto-skip">Auto-skip tombol</label>
+              <p class="control-desc">Klik Lewati atau Skip detik itu juga</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="true"
+              class="switch"
+              id="toggle-auto-skip"
+            >
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="control-row">
+            <div class="control-text">
+              <label class="control-title" for="toggle-auto-mute">Auto-mute iklan</label>
+              <p class="control-desc">Bisukan suara selama iklan berjalan</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="true"
+              class="switch"
+              id="toggle-auto-mute"
+            >
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="control-row">
+            <div class="control-text">
+              <label class="control-title" for="toggle-fast-forward">Percepat iklan 16x</label>
+              <p class="control-desc">Habiskan iklan tanpa tombol skip</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="true"
+              class="switch"
+              id="toggle-fast-forward"
+            >
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <button type="button" class="text-btn" id="btn-open-keywords">
+            <span>Kata kunci</span>
+            <span class="count-pill" id="keyword-count">9</span>
+          </button>
+          <button type="button" class="text-btn text-btn-muted" id="btn-reset-stats">
+            Reset hitungan
+          </button>
+        </footer>
+      </section>
+
+      <section class="view view-keywords" id="view-keywords" aria-label="Pengaturan kata kunci" hidden>
+        <header class="sub-header">
+          <button type="button" class="icon-btn" id="btn-back" aria-label="Kembali">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <h2 class="sub-title">Kata kunci skip</h2>
+        </header>
+
+        <div class="sub-body">
+          <div class="token-group">
+            <p class="group-label">Bawaan (Indonesia & Inggris)</p>
+            <div class="token-list" id="builtin-keywords"></div>
+          </div>
+
+          <form class="keyword-form" id="keyword-form" novalidate>
+            <div class="field-block">
+              <label class="field-label" for="keyword-input">Tambah kata kunci tombol</label>
+              <div class="input-row">
+                <input
+                  type="text"
+                  id="keyword-input"
+                  class="text-input"
+                  placeholder="Contoh: lewati sponsor"
+                  maxlength="40"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn-add" id="btn-add-keyword">Tambah</button>
+              </div>
+              <p class="field-hint" id="keyword-hint">Berlaku di dalam area pemutar iklan.</p>
+              <p class="field-error" id="keyword-error" role="alert" hidden></p>
+            </div>
+          </form>
+
+          <div class="token-group">
+            <p class="group-label">Tambahan kamu</p>
+            <div class="custom-list" id="custom-keywords"></div>
+            <p class="empty-note" id="custom-empty">Belum ada kata kunci tambahan.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="../shared/constants.js"></script>
+    <script src="../shared/ad-logic.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

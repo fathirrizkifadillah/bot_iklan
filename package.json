@@ -1,0 +1,15 @@
+{
+  "name": "senyap-youtube-ad-skipper",
+  "version": "1.1.0",
+  "description": "Chrome Extension (Manifest V3) untuk membisukan, mempercepat, dan melewati iklan YouTube & YouTube Music secara otomatis.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/verify.js",
+    "pack": "node scripts/pack.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
